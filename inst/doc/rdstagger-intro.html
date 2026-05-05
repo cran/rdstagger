@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting Started with rdstagger</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting Started with rdstagger</h1>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p><code>rdstagger</code> implements a unified framework that combines
+three identification strategies simultaneously:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Regression Discontinuity (RD)</strong> — treatment
+assignment by running variable cutoff</li>
+<li><strong>Staggered DiD</strong> — heterogeneous treatment adoption
+timing across cohorts</li>
+<li><strong>Network Interference</strong> — spillover effects through a
+known network</li>
+</ol>
+<p>This vignette walks through a complete analysis using simulated
+data.</p>
+</div>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># CRAN</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;rdstagger&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># GitHub (development)</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;causalfragility-lab/rdstagger&quot;</span>)</span></code></pre></div>
+</div>
+<div id="step-1-simulate-data" class="section level2">
+<h2>Step 1: Simulate Data</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(rdstagger)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">sim_rdstagger</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">n               =</span> <span class="dv">400</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">nperiods        =</span> <span class="dv">8</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">n_cohorts       =</span> <span class="dv">3</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">cutoff          =</span> <span class="dv">0</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">bw              =</span> <span class="dv">1</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">network_density =</span> <span class="fl">0.08</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">true_direct     =</span> <span class="fl">0.30</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="at">true_spill      =</span> <span class="fl">0.10</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="at">outcome_type    =</span> <span class="st">&quot;continuous&quot;</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>)</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="fu">head</span>(sim<span class="sc">$</span>data)</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;   id period          y        x   g treated neighbor_treated spillover_share</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; 1  1      1 -1.0045007 2.056438 Inf       0                0      0.00000000</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; 2  1      2 -0.5559569 2.056438 Inf       0                1      0.06896552</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt; 3  1      3  0.6360552 2.056438 Inf       0                1      0.20689655</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt; 4  1      4 -1.4064010 2.056438 Inf       0                1      0.20689655</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; 5  1      5  0.7920164 2.056438 Inf       0                1      0.24137931</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; 6  1      6  0.2741520 2.056438 Inf       0                1      0.24137931</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>sim<span class="sc">$</span>true_params</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt; $direct</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt; [1] 0.3</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co">#&gt; $spill</span></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co">#&gt; [1] 0.1</span></span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a><span class="co">#&gt; $cutoff</span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a><span class="co">#&gt; $bw</span></span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="co">#&gt; $cohorts</span></span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="co">#&gt; [1] 2 3 5</span></span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a><span class="co">#&gt; $n_never_treated</span></span>
+<span id="cb2-41"><a href="#cb2-41" tabindex="-1"></a><span class="co">#&gt; [1] 290</span></span>
+<span id="cb2-42"><a href="#cb2-42" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a><span class="co">#&gt; $outcome_type</span></span>
+<span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a><span class="co">#&gt; [1] &quot;continuous&quot;</span></span></code></pre></div>
+<p>The data contains:</p>
+<ul>
+<li><code>id</code> — unit identifier</li>
+<li><code>period</code> — calendar time</li>
+<li><code>y</code> — outcome</li>
+<li><code>x</code> — running variable (treatment assigned when
+<code>x &lt; 0</code>)</li>
+<li><code>g</code> — cohort (first treated period; <code>Inf</code> =
+never treated)</li>
+<li><code>treated</code> — treatment indicator</li>
+<li><code>neighbor_treated</code> — whether any network neighbor is
+treated</li>
+<li><code>spillover_share</code> — share of neighbors treated</li>
+</ul>
+</div>
+<div id="step-2-estimate-attgt" class="section level2">
+<h2>Step 2: Estimate ATT(g,t)</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">rdstagger_attgt</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">data    =</span> sim<span class="sc">$</span>data,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">yname   =</span> <span class="st">&quot;y&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">xname   =</span> <span class="st">&quot;x&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">cutoff  =</span> <span class="dv">0</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">gname   =</span> <span class="st">&quot;g&quot;</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">tname   =</span> <span class="st">&quot;period&quot;</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">idname  =</span> <span class="st">&quot;id&quot;</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">network =</span> sim<span class="sc">$</span>network,</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  <span class="at">bw      =</span> <span class="fl">1.5</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  <span class="at">boot    =</span> <span class="cn">FALSE</span>        <span class="co"># set TRUE for inference</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="fu">print</span>(res)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; rdstagger ATT(g,t) Estimates</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; ============================</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; Bandwidth:     1.5000</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; Cohorts:       2, 3, 5</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; Periods:       1, 2, 3, 4, 5, 6, 7, 8</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; Control group: nevertreated</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; Post-treatment ATT(g,t):</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt;  cohort period     att      se  ci_lower ci_upper      pval</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt;       2      2 0.39466 0.03607  0.323957   0.4654 7.394e-28</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt;       2      3 0.25049 0.04054  0.171024   0.3300 6.486e-10</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt;       2      4 0.25812 0.04007  0.179574   0.3367 1.186e-10</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;       2      5 0.25039 0.04050  0.171002   0.3298 6.340e-10</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;       2      6 0.07271 0.04159 -0.008793   0.1542 8.037e-02</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt;       2      7 0.20881 0.03588  0.138480   0.2791 5.917e-09</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt;       2      8 0.11068 0.03497  0.042142   0.1792 1.551e-03</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt;       3      3 0.46768 0.02988  0.409107   0.5262 3.324e-55</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt;       3      4 0.22545 0.03005  0.166555   0.2844 6.267e-14</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt;       3      5 0.27265 0.03043  0.213016   0.3323 3.232e-19</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt;       3      6 0.21745 0.03168  0.155359   0.2795 6.682e-12</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt;       3      7 0.26473 0.02840  0.209077   0.3204 1.135e-20</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt;       3      8 0.29497 0.02721  0.241637   0.3483 2.207e-27</span></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt;       5      5 0.29713 0.02718  0.243856   0.3504 8.177e-28</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt;       5      6 0.27365 0.02879  0.217229   0.3301 1.972e-21</span></span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a><span class="co">#&gt;       5      7 0.48238 0.02715  0.429167   0.5356 1.273e-70</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="co">#&gt;       5      8 0.19985 0.02730  0.146344   0.2534 2.471e-13</span></span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt; Spillover estimates available. Use x$spillgt to view.</span></span></code></pre></div>
+</div>
+<div id="step-3-pre-treatment-falsification-test" class="section level2">
+<h2>Step 3: Pre-Treatment Falsification Test</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>pt <span class="ot">&lt;-</span> <span class="fu">rdstagger_pretest</span>(res, <span class="at">method =</span> <span class="st">&quot;both&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">print</span>(pt)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; rdstagger Pre-Treatment Falsification Test</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; ==========================================</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; Pre-treatment ATT(g,t) cells: 7</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; Joint test (H0: all pre-treatment ATT = 0):</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;   Chi-squared(7) = 64.2348,  p-value = 0.0000</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;   Result: FAIL (evidence of pre-trends)</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; Individual cell tests:</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;  cohort period      att      se   tstat      pval sig05</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;       2      1  0.00000 0.03470  0.0000 1.000e+00 FALSE</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt;       3      1  0.10223 0.03243  3.1524 1.619e-03  TRUE</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;       3      2  0.00000 0.02823  0.0000 1.000e+00 FALSE</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;       5      1  0.02722 0.03439  0.7916 4.286e-01 FALSE</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt;       5      2 -0.04483 0.02809 -1.5959 1.105e-01 FALSE</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;       5      3 -0.19938 0.02788 -7.1501 8.673e-13  TRUE</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt;       5      4  0.00000 0.02757  0.0000 1.000e+00 FALSE</span></span></code></pre></div>
+<p>A p-value above 0.05 in the joint test indicates no evidence of
+pre-treatment trends — a necessary condition for the parallel trends
+assumption within the bandwidth.</p>
+</div>
+<div id="step-4-aggregate-into-event-study" class="section level2">
+<h2>Step 4: Aggregate into Event Study</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>agg <span class="ot">&lt;-</span> <span class="fu">rdstagger_agg</span>(res, <span class="at">type =</span> <span class="st">&quot;dynamic&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">print</span>(agg)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; rdstagger Aggregation -- type: dynamic</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; Overall ATT: 0.2672</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;  event_time      att      se n_cells pre_post ci_lower ci_upper      pval</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;          -4  0.02722 0.03439       1      pre -0.04018  0.09463 4.286e-01</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;          -3 -0.04483 0.02809       1      pre -0.09989  0.01023 1.105e-01</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;          -2 -0.04857 0.03024       2      pre -0.10785  0.01070 1.083e-01</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;          -1  0.00000 0.03034       3      pre -0.05947  0.05947 1.000e+00</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;           0  0.38649 0.03127       3     post  0.32520  0.44778 4.290e-35</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt;           1  0.24986 0.03354       3     post  0.18412  0.31561 9.410e-14</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt;           2  0.33772 0.03301       3     post  0.27302  0.40242 1.442e-24</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt;           3  0.22256 0.03361       3     post  0.15668  0.28844 3.558e-11</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt;           4  0.16872 0.03561       2     post  0.09893  0.23851 2.153e-06</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt;           5  0.25189 0.03184       2     post  0.18948  0.31430 2.568e-15</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt;           6  0.11068 0.03497       1     post  0.04214  0.17923 1.551e-03</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="fu">plot</span>(agg)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAqAAAAGACAMAAABFpiBcAAABPlBMVEUAAAAAADoAAGYAOjoAOmYAOpAAZpAAZrYzMzM3frg6AAA6ADo6AGY6OgA6OmY6OpA6ZpA6ZrY6kLY6kNtNTU1NTW5NTY5Nbm5NbqtNjshmAABmADpmAGZmOgBmOjpmZjpmZmZmkJBmkLZmkNtmtrZmtttmtv9uTU1uTW5uTY5ubk1ubqtujo5uq+R/f3+OTU2OTW6OTY6ObquOyP+QOgCQOjqQOmaQZjqQkDqQkGaQkLaQtpCQttuQ29uQ2/+rbk2rbm6rbo6r5P+2ZgC2Zjq2ZpC2kDq2kGa225C227a229u22/+2/7a2/9u2///Ijk3I5KvI///bkDrbkJDbtmbbtpDb25Db27bb29vb/7bb///kGhzkq27kyMjk///r6+v/tmb/yI7/25D/27b/5Kv//7b//8j//9v//+T///89i8qGAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAYl0lEQVR4nO2dj5/btnmHeVffNCo/2k6XLrnMW9etSre2cTdf12XNrpu1td28njetTda7qyOffVb4//8DIwCSeEGRIAmR4Evw+3wSW6II4BXxGAQgkogSABgTjR0AADYgKGANBAWsgaCANRAUsAaCAtZAUMAaCApYc4Sg2yjn7KbN/vt/vy5e/uq9KDr51vPydoNNdFr9QescnCiK3V+qb3fyvigl+7Z5kRm7KN97UxyNaGG+AcfgT9DXjwvfiqpfm9tNbIK2y8GJA0HTUq7It5VF6p2jaF28gqD9409Q4luRUmyp9dAmaLscnKgQVFimv63QNePholAQgg7DUYJqL7Ja3cn2ZP9vaS1++0bucvLP6ZtHV1kFFqfDk++nDd+l2DvbrjJIK3yViAyW0aPP002/uVQVLPNNhSn+JVTkkPzucfr3+9KevSxU5Vl+XUT288fR6XOySRdbCCrLu1+Kv7Nv++Vj6twuOvkLchT2l+Qz4w1wpSdBlZmpK2lVymYlleJaNztpo2MKKl+kNb+qErRouk6vszLkp6agBznsdPumMjh5L0tVvD6I7OyGbCLFyjKK8jZEUJGHPmGkn3yxlP+m8hQQtGd6OcWvs9pQfm1EwyTVEbs8ei7+XJVP8Sff+8/szYacplUGqWqLG9GynV6n2azl5kViCHqYQ/rpH91kxaoMNlI1+tqM7Ox58n90EylWZlvZghr/LkW4NCoI2j89CaqqbSvar+w0nW0Qn6U1vDAEzdqqR5+Lmj0UtHh9eq1qeZePRAoqckj5UgztF0YG9PVhZEawNBUpQ7BKqKBFJ3QnXpL3ELR/+hJUNHWqMUlfFSdbVXmqATSGMr99rzizHgia1+xGiSTVORyGHeSw/1k+KskbtY0yvHh9GBkN1ihWoAVd3FQKWnzf/BwPQfunpz6orI7iTNksaJrgy8+WpLlTf8oc1O7ZJiF+1syVMXMQOj36py9FWpoBfX0YGQ3WKDb7SlkzbXxbLWhhd/7PB4L2T1+Cinf/KKtOdRvzjVWCFm3ORp9ZiaC00ZPVvKUzO3U5qE2yKEsLWoqMBmsUW2zY/zLzL/+26db8exinkOwzCNozvQkqmxNRlXlLpHapEjR9f/JX6Z6/W2pB1Z67qNQHlR+8d3CGr8hhl/c0VrY+aCkyI9iKPuiZPLfLXbJvK2a2shTmPGm2BYL2TC990GwqKGtJ5Bzl6ws19NWCknZwS2t2m/9Qs5K1XxqEK/Flc1kaxZdykGPtTJ9d7Si+FJkRrFFsQptUNQokHQSJGvvRNhWC9k9/gu7yms2mFpV2WtBdRKteJ1Tbi/6ccHFDPhb7FidXOqFTyuE3+ZZF4zyojswI1iiWlHe/zIb9mZ9r/f3X5gsI2j/9CarPlq9/ltr2LXWFhRZU/qKTXWmxl2Pwb3xP1H+2/f5xmuY/sl+SfrmMvvF9/euUypcKWpGDGMU/+nxb/GL0zeebg9flyIxgzWKNifo0goOLRXTDqSZKEwg6BPwvt9sdTIK2ZWP+5tPqkivADPaCvn7c/VKQtMn7tv59QL8G04O5oLKLWDUJamVHhjP0NZge/AU9+ZPuyV7/+bLoLtLXYHIwFxTMHQgKWANBAWsgKGANBAWsgaCANRAUsMZd0D8GYECOF9Q5pStfeS+xEoRBGSoMCOoMwqBAUE3gVdKRwMOAoHYsxyVwMzoCQTWBV0lHAg8DgjqDMCgQVBN4lXQk8DAgqB30QVsCQTWBV0lHAg8DgjqDMCgQVBN4lXQk8DAgqJ3q4xIXeAylBgjaMgd/MKmSeOwAFEyOBgTVMKmSeOwAFEyOBgTVMKmSeOwAFEyOBgTVjN8HlcTegrACQVvm4A8mVRKPHYCCydGAoBomVRKPHYCCydGAoBomVRKPHYCCydGAoBr0QSkQtGUO/mBSJfHYASiYHA0IqmFSJfHYASiYHA0IqmFSJfHYASiYHA0IqkEflAJBW+bgDyZVEo8dgILJ0YCgGiZVEo8dgILJ0Rhd0K9/cf6d/8nfvPmb4iUEHRkmR2N0QV98JP7L33xnLoKiD9qSsQV9+5Nnut189adoQSGoydiCCjmFpIKv//W/Iag3QeOGy/eZHA1Ogt79OG9L5fPxvpopcaBl8cJB0Ld//3I+g6T64+L1fiRLWWhBJUTQF08xik883zJnKYnD0UjGF1QPkt4+ORc8LefgDw5VAkFLjC2oOc00+xbU913HloIYHA3B6IKmDaeY/HzxY/FmPoLWHBcIWmZ0QRtz8AeHKsEpvgQE1XCoEghaAoJqeFQJppkMIKiGQR9UEHsLAoJCUAdiHmUxORoQVMOkSmIeZTE5Gl4F3UWKdZcc/MGkSmIeZTE5Gv4EfbiIFurV/jI6vW6dgz/QB6XMTdCHP6NOmu+sOfiDSZXEPMpicjTQB9UwqZKYR1lMjgYE1TCpkphHWUyOBgTVoA9KmZug6RipoMUQKXRBLcQ8ymJyNNCCaphUScyjLCZHA4JqmFRJzKMsJkfDo6D7SzEPer9cdcvBH/Prg9ouTJmdoA8XZzf077Y5+INJlcTeCrJe2sfkaPgTdJN7+XDRqg2FoIMXBEGJoPvLQsttqyYUgg5djv32EiZHw+M0U3GJyA7TTBz6oBBUQATVLSgEtRF7KwineKMPuihe4RRvI/ZWEASlgt4v16UX7XLwB5MqiT0WZSmLydHwOA+6i+RJfhu1mwgNW1AGfdCGsuYnqLhQOWVRtbslB3+MXyUNT0QcoMD6j8Y/GhL81KkJvEqqiOs/CvxoQFBnICgFgmqY9EEhKAWCaqZaJUf0XC0pxj8aTQ8pPwoI6oxbGHHfqZgcjXigfF3WSXp1fv7Bs4Mc/MGkSiAoJR4o3zpB75dRZPyQpB9g++YHz5JXeqGksAXtvQ8a951qnoI+fHyVJDtiqLFOUlIs+JGELqgFCEqJB8q3RtD7b96YT22gy9Ck3H34spyDP5hUCQSlxAPlW3O53UELagj65pOsDzrrdZLccFvxiP86SUNFWNGCbsSP8KIPSq+2K7Wg6IOiBTWJB8q38hS/PfwhviQo+qAQ1CQeKN+aPuiBohgkHQBBKfFA+VY+fjE6uUp25iwTmWYSp/c3P8QgibWgg/66U1ngQPlW3DSXDpLu370W3VDaCSXrJN2dn2O9eOaCHlGWG0OVVf180P1Przrn4A+0oC3DcCvLjaHKsrSgHXPwBwRtGYZbWW4MVdZhH1RcT3/SvgGFoN2I+041O0Fdc/AH+qAtw3Ary42hyoKgzkBQH2XVPLhh1/bxtRC0I3HnBA0TRrMUVD6ViTwEp00O/piXoE3MUdBMTTw8jE0f1MIcBc2eKYKHh1mBoD7KQgvqDASlRQ1VVs0qH4sED7BtwimM/iuSg6AD/uhfNc2UOiqvFsGzmfrugw5RkTMU1C0Hf0y3BQ1U0CGvm4KgznQPY5CKnJ+g6uF2LVeLh6AdCFVQv6f4+3eu1NO/N+1+SgpbUPRB2+BT0GyVj82KPgy8TQ7+mGwLGqygfqeZijlQTNRbwTSTj7JqW9AFVvloIMCJ+iPuZOqcoCWHfdCtuFpZdEQfLnCKn+Nv8T5TNVO5iIK8pL6ln4ELagGCHp+qGcyDOsNeUMf+rs9UzUBQZ5gL6jxj4JLG923HSfU7aw7+QB+UMjdBxaUiWedzf9nmto+wBbXAW1D3X60ckjinaqbyFL+LOvzYCUE7EfcbxDwFdcrBHxCUMrtTvGsO/kAflAJBW+bgD7SgFEwztczBHxCUgol6BVkn6c0n5+dPD3LwBwSlQFCFfoDt2ydPk1cfzOQJy9PtgzqX5TNVM9WCPlxEZzcbetMceQT4qw9fpu1p0YSGLagFCHp8qmaq50FPrrZnN8Ztx+VFFJ5AUAh6fKpmqgQVl4SKC5bp9aDVC3lhnaTO+FzxyOeaTB7XSZIX1ZevqDcFvcMz6tGC9pGqGVsLuqlbae6OLHYcuKAWIOjxqZqx9EG39Ld4uk4SbT8haEfifoOYp6DqAU3mg+rN5bgrcvAHBKWML+gRdzI103oeVK+T9OJcMJNRPPqgx4dxFJWDpI9V24nbjq10DmOYhmbGguK2Yyv8w4idMnRL5U/QTVSA54Pa4B9G7JKfY/t+xPnEWqCtBW1H2IL23gftnX4Fde6COB6NxqJwuZ0z/MOIu+c2DUHVY8BbrpQEQcelV0HdR3FeBd2c3WwX+VofbXPwB38zfDJDQcVlTDtxsQhW+UAftIcwrOU17VB3sYhYkLvdotxhC2qBfxhx99wmIai4WESM5CGoFf5hxC75+Zpmykpr2qGyDyofAL7CKd4O/zBipwzdUvmdZtosxEgez6ifbh/U+6NoMQ+qYW2Gd3oPI3ZKBUE1oZrhxhwFxUR9G0INI3ZK5XcU32p0VMrBH+iDUmYoaLYSTUvCFtRCqGHETql8z4O2B4KOywwFVashtgWCjsssBV1ikJSBPmhL/J7i262QZObgj1DNcGOGgmKQ1IpQw4idUmGQpAnVDDdmKCgGSRr0QVvi9xQfYZDUTKhhxE6p8Fu8JlQz3ICgLXPwR6hmuDFpQZsvBoSgdtAHbYlLGG2uVz1cTPZihT5oK0INI3ZK5U3QzkDQcZmuoK0u+W/9dDuyTlJSPMqW5uCPUM1wY8aCGk+30w+wFc8KxTPqIaiJv1N89dPtjEeAn/8ILWi4YcROqXz2QauebkcXUfjDS5zik3DDiJ1SjT3NZC5DkwuKdZLCgtys7KvEph1qbppbJdsooncmVQtKFfcH+qCUaYcRN+1Q93S7++VCPL6hwEnQW03bgNsw7Srpm2mHETftUHc96C5aG9NMdJDUsQXtVU7BtKukb6YdRty0Q52gm1TO2mkmCCpAGBS/p/jFw4VY7Zje+aHXSUrmJCj6oC3x/WSRk6u2dyaFLagFhEGZ8OV2EHRQph1G3LQDBHUGYVC8CUpu6expKcRJC4o+aEv8Cqru64SgVhAGBYJqpl0lfTPtMOKmHSCoMwiDAkE16INSph1G3LQDBHUGYVAgqGbaVdI30w4jbtph5oIec73VtM3oG4+C6ls+whdUYYkQfdCW4JckjU9BLUzbjL6BoBoISpl2GHHTDhA0gaB9AEE16INSph1G3LQDBE3QgvYBBNVAUMpUw2i5HrPtcrt2QNBxCTyM4QXt95ZjAfqglMDDGFrQ/u+KRwtqEngYEDSBoH3gUdA+f+oc4sEiENQg8DAGbkEnLyj6oC2ZqKA4xQ9O4GFA0ASC9sFUBZ36NJOFwM3oiDdBnXOoZdKCog/akum2oNMW1ELgZnQEgmogKCXwMBgK2nifUOWxOOLuIsdecuBmdGR0QclCXsaaXkO1oJZUlmPhUJZdavRBWzL6L0nkCcvGw5YDF9RC4GZ0ZOwWlDyj3nxc/dQFdf+tK3AzOjK2oGSVD/JSrpP06aefigVtPq37+7bh8+q/bzvur/6+7V5ORtd0+NvP38cJShWvhXcLij5oP/BsQWkOtUxaUAuBm9GRMX5J2v+DHiSFKyimmXrBv6BbYxQf7CDJPVXgZnTEs6C7KIpOjDWPg51msqdCH7QlPgVVU6Erc0eykFf2spRDLZMW1ELgZnTEn6CbVM6FXPC4Ww61QNBBCTyMulE8BG0kcDM64q8FvV+iBdWgD9oSr4OkbUUftDGHWiYtqIXAzeiI51H8/rI8im/MoRYIOiiBh1E/D5qe6sd8BDgEbUngYVjvSfpfCIo+aEvmdtOc7edHtKCUwMPgKaj9Ag4ISgk8jEEFdb5PyFVQx8s+IOjxTFJQVxqsrjsWzhfOoQ96PBBU41NQC4Gb0ZFZCep2ine/uwiCHg8E1UBQSuBh8BTUbZoJfdARmZugLhP16IOOCATVYJqJEngYYQna/3OgLARuRkcgqKb3X5IsoA/aEgiq8SmohcDN6AgE1UBQSuBhQFBnAjejIxBUgz4oJfAwIKgzgZvREQiqgaCUwMOAoM4EbkZHIKgGfVBK4GFAUGcCN6MjEFQDQSmBhwFBnQncjI6MLqixOBJ5fm3ggqIP2pLRBaVPrX37pMvzQd1gIqiFwM3oyNiC0ud+353/aDYtqIXAzejI2ILSlRP+8DJXVa6T9FXPkGs0u6ftOxgwMi6CeumDWkAflBJ4GBDUmcDN6MiYgt6dn3/EXtBjbt7oMQz/BB6GyyCJpaD+QRiUsQU1F0eaj6Dog7ZkdEHJOklzEtQCwqCMLmhjDv4IvEo6EngYENQZhEGBoBr0QSmBhwFBnUEYFAiqCbxKOhJ4GBDUGYRBgaAa9EEpgYfRg6AADMjRgvrHf5tdCcKgDB0GBO0MwqBAUM1MqqQlMwljSoKCGQJBAWsgKGANBAWsgaCANRAUsGYagr755Pz8qX754csxgiAPATKeB+QZFsfCKHvQozEJQd8+eZq8+kDdWvrqo4adB4PcnWXcqOUXHsfCKHvQozEJQV+l/1S//oVqNtTNUSNA7m81b3X1C4tjYZQ97NGYhKAC0XKkfP0vz5r2HAjyhADzYQH+Gf1YGGUPezQmI+id6vC8/cnfnn8wSr0wEnT0Y2GUDUEFd1k3/M0PniVv/26MsysfQcc/FkbZMxdUPH8n/ZO2FOO4wUZQBsfCKHvmgkrujGmMcSqFySCJxbEwysYgSZ5PMl6l1fPmh6PM/fGYZuJxLIyyMc304lzwVE5tpKf8kebIyUOAspdjwONYFGUPfjQmISiYLxAUsAaCAtZAUMAaCApYA0EBayAoYA0EBawJWNBNpDi7qd1ltxZ/Plxke57+18XamuX+su7zh8OUu5Or+pyM/dMwKtLTEG0bWn1ESvrYEhY/QhbUYqaCWHH/Tptq2y46lN9a0Fo5qz6z7GzLh+yxazwunICgilaCNhtA4Spo/WmAI3MQ9H4pakT4sk3P4ytRT3+dntXX90t9/leCigq8X4oPV+JDkSxLItmdXqc7/nyZbclz+/izvHOwi/RHJ5+lBYpcIuWD3O1ah7BWnZC13Ofs9xfrgzBl6DLEnbnh90ZWRj5fVEZvfuHtlJrQOQi6v1yot1upzCqtL2HBydVBC6oElYoIAcT/WRKV40Iask6FSRPq3NKC1MkzEp3JdKdNmnIXnVxJ53ZR1tMV8ehEa5mdeC9ep/8fhJkkSSnfbIOZlZFPdfTmF7Y27dwIWdBs6LOSdfVwsUr/S2QzKF+k8tQIKj/M98iSJPLT/BPRCJm5iZT7S7kl8zLZnFxlCZMiNUm0lqMVsWsm6EGYSVLKN99QyormUx29+YVVeBMhZEGLM5mol7R+VRXn9SQUqRZ0nRR/FEnybHR/4SC37CORSsq1Ey2WNlS1hUYi2SfQgpbDTJJSvvkGMysjn+rozS+svJ0IsxBUnATTd7usSe0iaJ5E7iM3yh2FR+XcMlnSV9tc0LTx031QdbImidIO4umvSQtaDjNJSvnmG8ysjHyqo4egHCGC7uQgpuh7dW1BE5JMC1rOraIFVXHoc7MRQlGQds4MM0maW9BEx2qJHoJyhAj6cPFd2b9b52/bCmrM3JA+6Eb0QUu5lfug20wP0vQZIUiNd+QUXw4zT1XRB6VZGflUR29+YfRBeUDnQTeRGANLZTbZYFbWV9GU1AhaJFG5yFF8+qYYxdPcyGh7K/fJWllilpFINXrRSoqvPjXDVKlW5VH8qpSVkU919OYXxiieB/koXkqienRiWjBvo+RET+U8KK3iPIlEzoMu/zKbYzzIrWIedJeVnxQtHkkkdroSIm7kPGhSDjP7FsY8aKJ3Lnaj+XxRGb35hTEPGiq6Qzhlmn9w4gQE7cJ2EYCg+C0+XPaX68kLiquZAOgPCApYA0EBayAoYA0EBayBoIA1EBSwBoIC1kBQwBoIClgDQQFrIChgDQQFrIGggDUQFLAGggLWQFDAGggKWANBAWsgKGANBAWsgaCANRAUsAaCAtZAUMAaCApYA0EBayAoYA0EBayBoIA1EPQo4vi49Le3vYQRMBD0CGKJe/pbSW/hBAkEPYIugt6/e32wDYI2A0HdieMOhlYIensLQxuBoE7EB5AP9z/9LIrUurNqhZFILAQT0cVfbg84TH///mOxymZ0etj0zggIegQ1Dej+Ui7fKpfeVGu97s5uOpzis/TiafhibfdJrRrTOxD0CGoFFSsULYSSqZ3Zqi+dBFXp37lKsjz6D30yQNCjqOyASsF2Z79NWz7xMj1LR+tKQWummbL0X7wrlg3TK4HNEwjaP2YLKrakZ/pqQZvSd0gVKBC0f/aXcqnZrA8qztTZX93SCzmFq/OWFIL2z/7yu3JpTTqKFyvHt10BLEsvxSyN/ucHBO0feYoeMX1QQND+gaA9AkH7B4L2CAQFrIGggDUQFLAGggLWQFDAGggKWANBAWsgKGANBAWsgaCANRAUsAaCAtZAUMAaCApYA0EBayAoYA0EBayBoIA1/w8j/bIWscgljwAAAABJRU5ErkJggg==" /><!-- --></p>
+<p>The event study plot shows ATT estimates relative to treatment
+adoption. Pre-treatment estimates (event time &lt; 0) should be close to
+zero.</p>
+</div>
+<div id="step-5-cohort-level-aggregation" class="section level2">
+<h2>Step 5: Cohort-Level Aggregation</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>agg_group <span class="ot">&lt;-</span> <span class="fu">rdstagger_agg</span>(res, <span class="at">type =</span> <span class="st">&quot;group&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">print</span>(agg_group)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; rdstagger Aggregation -- type: group</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; ========================================</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; Overall ATT: 0.2672</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;  cohort    att      se n_cells ci_lower ci_upper      pval</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;       2 0.2208 0.03860       7   0.1452   0.2965 1.061e-08</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;       3 0.2905 0.02964       6   0.2324   0.3486 1.130e-22</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;       5 0.3133 0.02761       4   0.2591   0.3674 7.907e-30</span></span></code></pre></div>
+</div>
+<div id="step-6-spillover-estimates" class="section level2">
+<h2>Step 6: Spillover Estimates</h2>
+<p>Spillover estimates are stored in <code>res$spillgt</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(res<span class="sc">$</span>spillgt)) {</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">head</span>(res<span class="sc">$</span>spillgt)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>}</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;   cohort period   spill_att         se    ci_lower   ci_upper         pval</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; 1      2      1  0.00000000 0.05670614 -0.11114199  0.1111420 1.000000e+00</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; 2      2      2  0.05977016 0.05287300 -0.04385902  0.1633993 2.582877e-01</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 3      2      3 -0.26743384 0.05353595 -0.37236237 -0.1625053 5.871190e-07</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 4      2      4  0.31510538 0.05241815  0.21236770  0.4178431 1.839511e-09</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 5      2      5  0.42893951 0.05066956  0.32962899  0.5282500 2.552139e-17</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 6      2      6  0.37123905 0.05114066  0.27100520  0.4714729 3.894564e-13</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;   n_exposed pre_post</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 1       160      pre</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 2       160     post</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 3       160     post</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 4       160     post</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 5       160     post</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; 6       160     post</span></span></code></pre></div>
+</div>
+<div id="bandwidth-selection" class="section level2">
+<h2>Bandwidth Selection</h2>
+<p>Optimal bandwidth can be selected automatically:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>bw_sel <span class="ot">&lt;-</span> <span class="fu">rdstagger_bw</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">data   =</span> sim<span class="sc">$</span>data,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">yname  =</span> <span class="st">&quot;y&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">xname  =</span> <span class="st">&quot;x&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">cutoff =</span> <span class="dv">0</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">gname  =</span> <span class="st">&quot;g&quot;</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">tname  =</span> <span class="st">&quot;period&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>bw_sel<span class="sc">$</span>bw_common</span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Callaway, B., &amp; Sant’Anna, P. H. C. (2021).
+Difference-in-differences with multiple time periods. <em>Journal of
+Econometrics</em>, 225(2), 200–230.</p>
+<p>Calonico, S., Cattaneo, M. D., &amp; Titiunik, R. (2014). Robust
+nonparametric confidence intervals for regression-discontinuity designs.
+<em>Econometrica</em>, 82(6), 2295–2326.</p>
+<p>Manski, C. F. (2013). Identification of treatment response with
+social interactions. <em>The Econometrics Journal</em>, 16(1),
+S1–S23.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
